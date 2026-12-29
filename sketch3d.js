@@ -38,7 +38,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.75;
 host.appendChild(renderer.domElement);
-if (matchMedia('(max-width:760px)').matches) host.after(document.getElementById('skLeg')); // на телефоне легенда под моделью
+host.after(document.getElementById('skLeg')); // легенда с номерами под моделью
 const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
 const scene = new THREE.Scene();
@@ -367,6 +367,26 @@ function label(text, x, y, z, g, opt = {}) {
   const s = opt.scale || .0105; sp.scale.set(c.width * s, c.height * s, 1); sp.position.set(x, y, z); sp.renderOrder = 10; sp.userData.noAO = true; g.add(sp); return sp;
 }
 
+// номер в кружке (размер на экране постоянный) и стрелка к объекту
+function badge(n, layer) {
+  const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
+  x.beginPath(); x.arc(48, 48, 42, 0, 6.283); x.fillStyle = layer ? '#d92d2a' : '#18212e'; x.fill();
+  x.lineWidth = 7; x.strokeStyle = '#ffffff'; x.stroke();
+  x.fillStyle = '#fff'; x.font = '700 50px -apple-system,Segoe UI,Roboto,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), 48, 52);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const ARROW = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, toneMapped: false });
+const ARROW_D = new THREE.MeshBasicMaterial({ color: 0x18212e, depthTest: false, toneMapped: false });
+function arrowTo(g, n, layer, from, to) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: badge(n, layer), depthTest: false, toneMapped: false, sizeAttenuation: false }));
+  const sz = MOB ? .05 : .05; sp.scale.set(sz, sz, 1); sp.position.copy(from); sp.renderOrder = 22; g.add(sp);
+  const d = to.clone().sub(from), L = d.length(), q = new THREE.Quaternion().setFromUnitVectors(UP, d.clone().normalize());
+  for (const [m, r, o] of [[ARROW_D, .034, 20], [ARROW, .019, 21]]) {
+    const ln = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L - .12, 6), m); ln.quaternion.copy(q); ln.position.copy(from).addScaledVector(d, .5 - .06 / L); ln.renderOrder = o; g.add(ln);
+    const hd = new THREE.Mesh(new THREE.ConeGeometry(r * 3.4, .16, 10), m); hd.quaternion.copy(q); hd.position.copy(to).addScaledVector(d, -.08 / L); hd.renderOrder = o; g.add(hd);
+  }
+}
+
 // ---------- сборка сцены ----------
 let group = null, dirty = true;
 const state = { v: 'iv_sw', t: 'A' };
@@ -443,17 +463,43 @@ function build() {
     BLADES.forEach((b, i) => { o.position.set(...b.p); o.rotation.set(b.lean, b.ry, 0); o.scale.set(1, b.h, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, b.c); });
     im.receiveShadow = true; im.userData.noAO = true; group.add(im);
   }
-  // подписи ширин
-  const yl = 1.7;
-  if (!v.walkOnly) {
-    label(`${String(v.road).replace('.', ',')} м — проезжая часть`, 0, yl, .4, group, { bg: 'rgba(217,45,42,.95)' });
-    if (v.sh) label(`${String(v.sh).replace('.', ',')} м обочина`, -(half + v.sh / 2), yl - .55, .4, group, { fs: 38 });
-    if (v.sw) label(`${String(v.sw).replace('.', ',')} м тротуар`, half + v.sh + 1.15 + v.sw / 2, yl + .7, .4, group, { fs: 38, bg: 'rgba(22,95,58,.95)' });
-  } else label('1,5 м — тротуар', 0, yl, .4, group, { bg: 'rgba(22,95,58,.95)' });
+  // нумерация: номера со стрелками на слоях разреза и элементах улицы, те же номера в легенде
+  const ann = new THREE.Group(); ann.userData.noAO = true; ann.renderOrder = 20; group.add(ann);
+  const items = [];
+  { // слои на разрезе
+    let yy = v.walkOnly ? .12 : 0; const mx = -(bodyW / 2) - (v.walkOnly ? .8 : 1.0);
+    let row = 0;
+    lay.forEach(([nm, th, , col]) => {
+      const h = th * EX, yc = th ? yy - h / 2 : yy - .035, n = items.length + 1;
+      arrowTo(ann, n, true, new THREE.Vector3(mx - (row % 2) * 1.1, -.35 - row * .44, .35), new THREE.Vector3(-(bodyW / 2) + .3 + row * .25, yc, .03));
+      items.push({ n, layer: true, col, txt: nm + (th && !v.walkOnly ? ' — ' + Math.round(th * 100) + ' см' : '') });
+      yy -= h; row++;
+    });
+  }
+  { // элементы улицы (левая сторона, ближняя к камере)
+    const el = [], f = x => String(x).replace('.', ',');
+    if (!v.walkOnly) {
+      el.push(['Проезжая часть, асфальтобетон — ' + f(v.road.toFixed(1)) + ' м', -half / 2, .006]);
+      if (v.sh) el.push(['Обочина из щебня — ' + f(v.sh.toFixed(1)) + ' м', -(half + v.sh / 2), -.02]);
+      let e = half + v.sh;
+      if (v.sw) {
+        el.push(['Газон', -(e + .5), .03], ['Бордюр бетонный', -(e + 1.075), .15], ['Тротуар из брусчатки — ' + f(v.sw.toFixed(1)) + ' м', -(e + 1.15 + v.sw / 2), .12]);
+        e += 1.15 + v.sw;
+      }
+      el.push(['Озеленение с деревьями у заборов', -(e + .9), .01]);
+    } else {
+      el.push(['Тротуар из брусчатки — 1,5 м', -.3, .12], ['Бордюр бетонный', -(v.sw / 2 + .05), .15], ['Озеленение с деревьями', -(v.sw / 2 + 1.2), .01]);
+    }
+    el.forEach(([txt, x, y], i) => { const n = items.length + 1, zt = v.walkOnly ? -2.2 - i * 3 : -2.2;
+      arrowTo(ann, n, false, new THREE.Vector3(x, .95 + (i % 3) * .55, zt), new THREE.Vector3(x, y + .02, zt));
+      items.push({ n, layer: false, txt }); });
+  }
   const hex = c => '#' + c.toString(16).padStart(6, '0');
-  document.getElementById('skLeg').innerHTML = '<b>Слои покрытия (сверху вниз)</b>' + lay.map(([nm, th, , col]) =>
-    `<div><i style="background:${hex(col)}${th === 0 ? ';height:3px;margin:5px 0' : ''}"></i>${nm}${th && !v.walkOnly ? ' — ' + Math.round(th * 100) + ' см' : ''}</div>`).join('') +
-    (v.walkOnly ? '<div class="tot">Конструкция тротуара в материалах не указана, показана условно</div>' : `<div class="tot">Всего ${Math.round(lay.reduce((a, l) => a + l[1], 0) * 100)} см · по слайду 31</div>`);
+  const row = it => `<div class="r"><span class="n${it.layer ? '' : ' e'}">${it.n}</span>${it.layer ? `<i style="background:${hex(it.col)}${it.txt.startsWith('Георешётка') ? ';height:3px' : ''}"></i>` : ''}<span>${it.txt}</span></div>`;
+  document.getElementById('skLeg').innerHTML =
+    `<div class="lg"><b>Слои покрытия на разрезе (сверху вниз)</b>${items.filter(i => i.layer).map(row).join('')}` +
+    (v.walkOnly ? '<div class="tot">Конструкция тротуара в материалах не указана, показана условно</div>' : `<div class="tot">Всего ${Math.round(lay.reduce((a, l) => a + l[1], 0) * 100)} см · по слайду 31</div>`) + '</div>' +
+    `<div class="lg"><b>Элементы улицы</b>${items.filter(i => !i.layer).map(row).join('')}<div class="tot">Ширины проезжей части, обочин и тротуаров — по перечню улиц</div></div>`;
   document.getElementById('skNote').textContent = v.note + (v.walkOnly ? '' : ` · конструкция тип ${state.t === 'A' ? 'А' : 'Б'}`);
   document.getElementById('skTitle').textContent = v.title;
   document.querySelectorAll('#skT button').forEach(b => b.disabled = !!v.walkOnly);
@@ -485,7 +531,7 @@ function resize() {
 }
 function view(k) {
   const p = { persp: [-14, 6.5, 12], front: [-1.2, 1.0, 13], top: [0.01, 34, -12] }[k];
-  if (MOB && k === 'persp') { cam.position.set(-12, 8, 18); ctl.target.set(1.8, -.2, -6); ctl.update(); dirty = true; return; }
+  if (MOB && k === 'persp') { cam.position.set(-13, 7.5, 20); ctl.target.set(-.6, -.9, -4); ctl.update(); dirty = true; return; }
   cam.position.set(...p); ctl.target.set(k === 'front' ? -1.2 : 0, k === 'top' ? 0 : k === 'front' ? -1.2 : -.2, k === 'top' ? -14 : k === 'front' ? 0 : -7); ctl.update(); dirty = true;
 }
 document.querySelectorAll('#skV button').forEach(b => b.onclick = () => { state.v = b.dataset.v; document.querySelectorAll('#skV button').forEach(c => c.classList.toggle('on', c === b)); build(); });
