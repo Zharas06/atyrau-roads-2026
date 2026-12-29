@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Строительство автомобильных дорог в городе Атырау</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0f1318;--panel:#171c23;--line:#262d37;--text:#e8ecf1;--dim:#93a0b0;--red:#e5312f;--accent:#f2c14e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:16px;padding:0 16px;background:rgba(15,19,24,.96);border-bottom:1px solid var(--line);z-index:1000}
+header h1{font-size:15px;margin:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{display:block;color:var(--dim);font-weight:400;font-size:12px}
+.tabs{margin-left:auto;display:flex;background:#0b0e12;border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;color:var(--dim);font:inherit;font-weight:600;padding:7px 14px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:#2a323d;color:var(--text)}
+#map{position:fixed;top:56px;left:0;right:0;bottom:0}
+.page{position:fixed;top:56px;left:0;right:0;bottom:0;overflow:auto;background:var(--bg);z-index:900;padding:24px 16px 60px}
+.page[hidden],.lb[hidden],#card[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto}
+/* card */
+#card{position:fixed;top:72px;left:16px;width:400px;max-height:calc(100% - 88px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:950;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#card .hd{padding:14px 44px 10px 16px;border-bottom:1px solid var(--line);position:relative}
+#card .num{display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:6px;padding:1px 8px;font-size:12px;margin-bottom:6px}
+#card h2{margin:0;font-size:17px;line-height:1.3}
+#card .sub{color:var(--dim);font-size:12.5px;margin-top:4px}
+.x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;border:0;background:#262d37;color:var(--text);font-size:18px;cursor:pointer;line-height:30px}
+.sec{padding:12px 16px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:600}
+.ent{background:#11161c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.ent b{display:block;margin-bottom:6px;font-size:13.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px}
+.kv span:nth-child(odd){color:var(--dim)}
+.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block;background:#222}
+.cap{font-size:11.5px;color:var(--dim);margin-top:4px}
+.nophoto{color:var(--dim);font-size:12.5px}
+.btn{display:inline-block;border:1px solid var(--line);background:#222a34;color:var(--text);border-radius:8px;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer;margin:4px 6px 0 0}
+.note{font-size:12px;color:var(--dim)}
+.cand li{margin:3px 0;font-size:12.5px}
+/* legend */
+.legend{position:fixed;right:12px;bottom:24px;z-index:800;background:rgba(23,28,35,.94);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px}
+.legend i{display:inline-block;width:26px;height:4px;background:var(--red);vertical-align:middle;margin-right:6px;border-radius:2px}
+/* info */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0 24px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font-size:30px;line-height:1.1;color:var(--red)}
+.kpi span{color:var(--dim)}
+.card2{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.card2 h2{margin:0 0 12px;font-size:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card2 img{width:100%;border-radius:10px;display:block;cursor:zoom-in}
+ol.layers{margin:10px 0 0;padding-left:22px}
+ol.layers li{margin:4px 0}
+ol.layers li.hl{color:#ff8a80}
+.warn{background:#2a1d14;border:1px solid #5a3a20;color:#ffcf99;border-radius:10px;padding:10px 14px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap}
+/* list */
+.search{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;margin:10px 0 16px}
+.grp h2{font-size:16px;margin:22px 0 8px}
+.grp h2 small{color:var(--dim);font-weight:400}
+.item{display:grid;grid-template-columns:40px 1fr auto;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);align-items:start}
+.item .n{color:var(--dim)}
+.item .m{font-size:12px;color:var(--dim)}
+.item a{color:var(--accent);cursor:pointer;white-space:nowrap;font-size:12.5px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-left:6px;color:var(--dim)}
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:3000;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.lb img{max-width:94vw;max-height:84vh;border-radius:8px}
+.lb .t{color:#ddd;margin-top:10px;font-size:13px;text-align:center;padding:0 12px}
+.lb .x{top:14px;right:14px;width:40px;height:40px;font-size:22px}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer}
+.lb .pv{left:10px}.lb .nx{right:10px}
+.leaflet-tooltip.lbl{background:rgba(15,19,24,.9);color:#fff;border:0;font-size:12px;border-radius:6px}
+@media (max-width:760px){
+  header{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 10px;gap:6px}
+  header h1{font-size:13.5px;flex:1 1 100%}
+  header h1 small{display:none}
+  .tabs{margin:0;width:100%}
+  .tabs button{flex:1;padding:7px 4px;font-size:12.5px}
+  #map,.page{top:var(--hh,96px)}
+  #card{left:0;right:0;bottom:0;top:auto;width:auto;max-height:62%;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .legend{display:none}
+  .grid2{grid-template-columns:1fr}
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .kpi b{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Строительство автомобильных дорог в городе Атырау<small>Рабочий проект · генпроектировщик ТОО «Улмад»</small></h1>
+  <div class="tabs" role="tablist">
+    <button data-tab="map" class="on">Карта</button>
+    <button data-tab="info">Общая информация</button>
+    <button data-tab="list">Перечень улиц</button>
+  </div>
+</header>
+<div id="map"></div>
+<div class="legend"><i></i>Проектные улицы — нажмите на линию</div>
+<aside id="card" hidden></aside>
+
+<section class="page" id="info" hidden><div class="wrap">
+  <h1 style="margin:0;font-size:24px">Общая информация о проекте</h1>
+  <div class="kpis">
+    <div class="kpi"><b>120</b><span>улиц</span></div>
+    <div class="kpi"><b>20,35 км</b><span>общая протяжённость</span></div>
+    <div class="kpi"><b>13 330 млн</b><span>общая стоимость</span></div>
+    <div class="kpi"><b style="font-size:20px;color:var(--text)">ТОО «Улмад»</b><span>генпроектировщик</span></div>
+    <div class="kpi"><b style="font-size:20px;color:var(--text)">сентябрь 2025</b><span>заключение государственной экспертизы</span></div>
+  </div>
+  <div class="warn">В жилых районах на дорогах отсутствует асфальтирование.</div>
+
+  <div class="card2">
+    <h2>Текущее состояние дорог (до строительства)</h2>
+    <p class="note" style="margin-top:0">Вывод: <b style="color:var(--text)">дефицит асфальтированных дорог в жилой застройке</b>. Сейчас на улицах грунтовое покрытие или разрушенный старый асфальт.</p>
+    <h3 style="font-size:14px;margin:14px 0 8px">Участок мкр. СМП / Привокзальный</h3>
+    <div class="grid2"><img src="area_smp.jpg" alt="Участок мкр. СМП / Привокзальный" data-cap="Участок мкр. СМП / Привокзальный, проектные улицы отмечены красным">
+      <div class="grid2" style="gap:8px">
+        <img src="ph_smp1_s.jpg" data-big="ph_smp1.jpg" data-cap="мкр. СМП / Привокзальный — фото 1" alt="">
+        <img src="ph_smp2_s.jpg" data-big="ph_smp2.jpg" data-cap="мкр. СМП / Привокзальный — фото 2" alt="">
+        <img src="ph_smp3_s.jpg" data-big="ph_smp3.jpg" data-cap="мкр. СМП / Привокзальный — фото 3" alt="">
+        <img src="ph_smp4_s.jpg" data-big="ph_smp4.jpg" data-cap="мкр. СМП / Привокзальный — фото 4" alt="">
+      </div></div>
+    <h3 style="font-size:14px;margin:18px 0 8px">Участок мкр. Атырау</h3>
+    <div class="grid2"><img src="area_atyrau.jpg" alt="Участок мкр. Атырау" data-cap="Участок мкр. Атырау, проектные улицы отмечены красным">
+      <div style="display:grid;gap:8px">
+        <img src="ph_balasagun_s.jpg" data-big="ph_balasagun.jpg" data-cap="ул. Ю. Баласагуна" alt="">
+        <img src="ph_besshatyr_s.jpg" data-big="ph_besshatyr.jpg" data-cap="ул. Бесшатыр" alt="">
+        <img src="ph_kendirli_s.jpg" data-big="ph_kendirli.jpg" data-cap="ул. Кендерди" alt="">
+      </div></div>
+  </div>
+
+  <div class="card2">
+    <h2>Конструкция дорожной одежды: городские улицы</h2>
+    <p class="note" style="margin-top:0">Новое покрытие, которое будет уложено. Красным выделены слои, отмеченные так в презентации.</p>
+    <div class="grid2">
+      <div><img src="type_a.jpg" data-cap="Тип А" alt="Тип А"><h3 style="margin:12px 0 0">Тип А · общая толщина 72 см</h3>
+        <ol class="layers"><li>Мелкозернистый плотный асфальтобетон — 5 см</li><li>Крупнозернистый плотный асфальтобетон — 10 см</li><li class="hl">Крупнозернистый плотный асфальтобетон — 12 см</li><li>Щебёночно-гравийно-песчаная смесь С6 — 20 см</li><li>Георешётка Triax 1520-L</li><li class="hl">Гравийная смесь С4 — 25 см (замена на ПГС)</li></ol></div>
+      <div><img src="type_b.jpg" data-cap="Тип Б" alt="Тип Б"><h3 style="margin:12px 0 0">Тип Б · общая толщина 63 см</h3>
+        <ol class="layers"><li>Мелкозернистый плотный асфальтобетон — 5 см</li><li>Крупнозернистый плотный асфальтобетон — 8 см</li><li>Щебёночно-гравийно-песчаная смесь С6 — 20 см</li><li>Георешётка Triax 1520-L</li><li class="hl">Гравийная смесь С4 — 30 см (замена на ПГС)</li></ol></div>
+    </div>
+    <p class="note">Асфальтобетон: тип А — 27 см в три слоя, тип Б — 13 см в два слоя. В презентации не указано, какой тип на какой улице.</p>
+  </div>
+
+  <div class="card2">
+    <h2>Перечень улиц по округам (утверждённые таблицы)</h2>
+    <table id="sumtab"></table>
+    <p class="note">В таблицах 182 улицы на 52,2 км и 49 парковок. На ситуационной схеме отмечены 120 улиц на 20,35 км: город и ближайшие посёлки.</p>
+  </div>
+
+  <div class="card2">
+    <h2>Ситуационная схема</h2>
+    <img src="scheme.jpg" data-cap="Ситуационная схема: проектные улицы отмечены красным" alt="Ситуационная схема">
+  </div>
+</div></section>
+
+<section class="page" id="list" hidden><div class="wrap">
+  <h1 style="margin:0;font-size:24px">Перечень улиц и парковок</h1>
+  <input class="search" id="q" placeholder="Поиск: улица, микрорайон, посёлок…">
+  <div id="groups"></div>
+</div></section>
+
+<div class="lb" id="lb" hidden><button class="x" id="lbx" aria-label="Закрыть">×</button><button class="nav pv" id="lbp">‹</button><img id="lbi" alt=""><div class="t" id="lbt"></div><button class="nav nx" id="lbn">›</button></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');setHH();addEventListener('resize',()=>{setHH();map&&map.invalidateSize()});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtLen=v=>{if(v==null||v==='')return '—';const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?esc(v):n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' м'};
+const catName=c=>({IV:'IV категория — улица в жилой застройке',V:'V категория — улица в жилой застройке','Проезд':'Проезд','Тротуар':'Тротуар','Парковка':'Строительство парковки'}[c]||c);
+let D, layers={}, sel=null;
+
+const map=L.map('map',{zoomControl:true,preferCanvas:false,maxZoom:18}).setView([47.11,51.92],12);
+const base='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
+[[14,0,14],[16,0,16],[17,0,17]].forEach(([nz])=>L.tileLayer(base,{maxNativeZoom:nz,maxZoom:18,attribution:'Снимок: Esri, Maxar'}).addTo(map));
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:18,opacity:.9}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:18,opacity:.55}).addTo(map);
+
+function title(f){
+  if(f.entries.length){const e=f.entries[0];let t=e.name.replace(/^(Мкр\.|мкр\.)\s*/i,'мкр. ');return f.entries.length>1?t+' и ещё '+(f.entries.length-1):t}
+  return f.osm.length?f.osm.join(', '):'Проектная улица'}
+function styleFor(f,on){return {color:on?'#ffd54a':'#ff3b30',weight:on?8:5,opacity:on?.95:.8,lineCap:'round'}}
+function draw(){
+  D.feats.forEach(f=>{
+    const casing=L.polyline(f.geom,{color:'#fff',weight:9,opacity:.55,lineCap:'round',interactive:false}).addTo(map);
+    const ln=L.polyline(f.geom,styleFor(f,false)).addTo(map);
+    const hit=L.polyline(f.geom,{color:'#000',opacity:0,weight:22}).addTo(map);
+    hit.on('click',()=>openSeg(f.id,false)); ln.on('click',()=>openSeg(f.id,false));
+    hit.bindTooltip(esc(title(f)),{className:'lbl',sticky:true});
+    layers[f.id]={ln,casing,f};
+  });
+}
+function entHTML(e){
+  const rows=[['Протяжённость',fmtLen(e.len)],['Категория',esc(catName(e.cat))]];
+  if(e.w)rows.push(['Ширина покрытия',esc(e.w)+' м']);
+  if(e.sh)rows.push(['Ширина обочин',esc(e.sh)+' м']);
+  if(e.sw)rows.push(['Ширина тротуаров',esc(e.sw)+' м']);
+  if(e.tip)rows.push(['Земляное полотно',esc(e.tip)]);
+  return `<div class="ent"><b>${esc(e.name)}</b><div class="kv">${rows.map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('')}</div><div class="cap">${esc(e.sec)}, № ${esc(e.no)} по перечню</div></div>`}
+let gallery=[],gi=0;
+function openLB(list,i){gallery=list;gi=i;showLB();$('#lb').hidden=false}
+function showLB(){const g=gallery[gi];$('#lbi').src=g.big;$('#lbt').textContent=g.cap+(gallery.length>1?`  ·  ${gi+1} / ${gallery.length}`:'');$('#lbp').style.display=$('#lbn').style.display=gallery.length>1?'':'none'}
+$('#lbx').onclick=()=>$('#lb').hidden=true;
+$('#lb').onclick=e=>{if(e.target.id==='lb')$('#lb').hidden=true};
+$('#lbp').onclick=()=>{gi=(gi-1+gallery.length)%gallery.length;showLB()};
+$('#lbn').onclick=()=>{gi=(gi+1)%gallery.length;showLB()};
+document.addEventListener('keydown',e=>{if($('#lb').hidden){if(e.key==='Escape')closeCard();return}if(e.key==='Escape')$('#lb').hidden=true;if(e.key==='ArrowLeft')$('#lbp').click();if(e.key==='ArrowRight')$('#lbn').click()});
+let tx=null;$('#lb').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+$('#lb').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx>0?$('#lbp'):$('#lbn')).click();tx=null});
+
+function openSeg(id,fit=true){
+  const o=layers[id]; if(!o)return; const f=o.f;
+  if(sel&&layers[sel]){layers[sel].ln.setStyle(styleFor(layers[sel].f,false))}
+  sel=id; o.ln.setStyle(styleFor(f,true)); o.ln.bringToFront();
+  if(fit){const mob=innerWidth<=760;map.fitBounds(o.ln.getBounds(),mob?{paddingTopLeft:[30,30],paddingBottomRight:[30,innerHeight*0.62],maxZoom:17}:{paddingTopLeft:[440,60],paddingBottomRight:[60,60],maxZoom:17})}
+  const ph=f.photos.map(p=>({big:p.f,small:p.f.replace('.jpg','_s.jpg'),cap:p.cap}));
+  let h=`<div class="hd"><span class="num">Участок ${f.id}</span><h2>${esc(title(f))}</h2><div class="sub">${esc([f.district,f.city].filter(Boolean).join(' · '))}${f.osm.length&&f.entries.length?' · на карте: '+esc(f.osm.join(', ')):''}</div><button class="x" id="cx" aria-label="Закрыть">×</button></div>`;
+  h+=`<div class="sec"><h3>Фото</h3>${ph.length?`<div class="photos">${ph.map((p,i)=>`<div><img src="${p.small}" data-i="${i}" alt=""><div class="cap">${esc(p.cap)}</div></div>`).join('')}</div>`:`<div class="nophoto">Фото этой улицы пока нет.</div>`}</div>`;
+  if(f.entries.length){h+=`<div class="sec"><h3>По проекту</h3>${f.entries.map(entHTML).join('')}</div>`}
+  else if(f.cands.length){h+=`<div class="sec"><h3>По проекту</h3><div class="note" style="margin-bottom:8px">На схеме у линии нет подписи. В перечне для этого района указаны:</div>${f.cands.map(entHTML).join('')}</div>`}
+  else{h+=`<div class="sec"><h3>По проекту</h3><div class="note">Улица отмечена на ситуационной схеме, но в перечне её не удалось однозначно найти.</div></div>`}
+  h+=`<div class="sec"><h3>Длина на карте</h3><div>${f.len_map.toLocaleString('ru-RU')} м <span class="note">(измерено по схеме, приблизительно)</span></div></div>`;
+  h+=`<div class="sec"><h3>Новое покрытие</h3><div class="note">Асфальтобетон по конструкции тип А или тип Б: слои и толщины во вкладке «Общая информация».</div><button class="btn" id="toinfo">Конструкция и текущее состояние</button></div>`;
+  const c=$('#card'); c.innerHTML=h; c.hidden=false; c.scrollTop=0;
+  $('#cx').onclick=closeCard; $('#toinfo').onclick=()=>tab('info');
+  c.querySelectorAll('.photos img').forEach(im=>im.onclick=()=>openLB(ph,+im.dataset.i));
+  history.replaceState(null,'','#s-'+id);
+}
+function closeCard(){ $('#card').hidden=true; if(sel&&layers[sel])layers[sel].ln.setStyle(styleFor(layers[sel].f,false)); sel=null; history.replaceState(null,'',location.pathname+location.search)}
+map.on('click',e=>{ if(e.originalEvent&&e.originalEvent.target&&e.originalEvent.target.closest&&e.originalEvent.target.closest('.leaflet-interactive'))return; });
+
+function tab(t){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('#info').hidden=t!=='info'; $('#list').hidden=t!=='list';
+  if(t==='map')setTimeout(()=>map.invalidateSize(),50);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.querySelectorAll('#info img').forEach(im=>im.onclick=()=>openLB([{big:im.dataset.big||im.getAttribute('src'),cap:im.dataset.cap||''}],0));
+
+function buildInfoTable(){
+  const g={};D.list.forEach(x=>{const k=x.sec;g[k]=g[k]||{n:0,m:0,p:0,on:0};if(x.cat==='Парковка')g[k].p++;else{g[k].n++;g[k].m+=parseFloat(x.len)||0}if(x.seg)g[k].on++});
+  let t='<tr><th>Округ</th><th class="r">Улиц</th><th class="r">Протяжённость</th><th class="r">Парковок</th><th class="r">Показано на карте</th></tr>',T={n:0,m:0,p:0,on:0};
+  Object.entries(g).forEach(([k,v])=>{t+=`<tr><td>${esc(k)}</td><td class="r">${v.n}</td><td class="r">${(v.m/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км</td><td class="r">${v.p}</td><td class="r">${v.on}</td></tr>`;for(const z in T)T[z]+=v[z]});
+  t+=`<tr><th>Итого</th><th class="r">${T.n}</th><th class="r">${(T.m/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км</th><th class="r">${T.p}</th><th class="r">${T.on}</th></tr>`;
+  $('#sumtab').innerHTML=t;
+}
+function buildList(q=''){
+  q=q.trim().toLowerCase(); const g={};
+  D.list.forEach(x=>{ if(q&&!(x.name+' '+x.sec).toLowerCase().includes(q))return; (g[x.sec]=g[x.sec]||[]).push(x)});
+  let h='';
+  for(const [k,arr] of Object.entries(g)){
+    h+=`<div class="grp"><h2>${esc(k)} <small>· ${arr.length}</small></h2>`;
+    arr.forEach(x=>{ const meta=x.cat==='Парковка'?'Строительство парковки':`${fmtLen(x.len)} · ${esc(catName(x.cat))}${x.w&&x.w!=='-'?' · покрытие '+esc(x.w)+' м':''}${x.sw&&x.sw!=='-'?' · тротуар '+esc(x.sw)+' м':''}${x.tip&&x.tip!=='-'?' · '+esc(x.tip):''}`;
+      h+=`<div class="item"><span class="n">${esc(x.no)}</span><div>${esc(x.name)}${x.cat==='Парковка'?'<span class="tag">парковка</span>':''}<div class="m">${meta}</div></div>${x.seg?`<a data-seg="${x.seg}">На карте</a>`:'<span class="m">нет на схеме</span>'}</div>`});
+    h+='</div>';
+  }
+  $('#groups').innerHTML=h||'<p class="note">Ничего не найдено.</p>';
+  $('#groups').querySelectorAll('a[data-seg]').forEach(a=>a.onclick=()=>{tab('map');openSeg(+a.dataset.seg)});
+}
+$('#q').oninput=e=>buildList(e.target.value);
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;draw();buildInfoTable();buildList();
+  const all=L.featureGroup(Object.values(layers).map(o=>o.ln)); map.fitBounds(all.getBounds(),{padding:[30,30]});
+  const m=location.hash.match(/^#s-(\d+)/); if(m)openSeg(+m[1]);
+});
+</script>
+</body>
+</html>
