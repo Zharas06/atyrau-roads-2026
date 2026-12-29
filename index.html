@@ -16,7 +16,7 @@ header h1 small{display:block;color:var(--dim);font-weight:400;font-size:12px}
 .tabs button{border:0;background:none;color:var(--dim);font:inherit;font-weight:600;padding:7px 14px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .tabs button.on{background:#2a323d;color:var(--text)}
 #map{position:fixed;top:56px;left:0;right:0;bottom:0}
-.page{position:fixed;top:56px;left:0;right:0;bottom:0;overflow:auto;background:var(--bg);z-index:900;padding:24px 16px 60px}
+.page{position:fixed;top:56px;left:0;right:0;bottom:0;overflow:auto;background:var(--bg);z-index:970;padding:24px 16px 60px}
 .page[hidden],.lb[hidden],#card[hidden]{display:none!important}
 .wrap{max-width:1100px;margin:0 auto}
 /* card */
@@ -28,7 +28,11 @@ header h1 small{display:block;color:var(--dim);font-weight:400;font-size:12px}
 .x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;border:0;background:#262d37;color:var(--text);font-size:18px;cursor:pointer;line-height:30px}
 .sec{padding:12px 16px;border-bottom:1px solid var(--line)}
 .sec:last-child{border-bottom:0}
-.sec h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:600}
+.sec h3{margin:0 0 10px;font-size:16px;letter-spacing:.01em;color:#fff;font-weight:700}
+.swy,.swn{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:600;margin-top:6px}
+.swy{background:#163d27;color:#7ee2a3;border:1px solid #2b6b45}.swn{background:#2a2f37;color:#b9c2cd;border:1px solid #3a424d}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 14px}.filt button{border:1px solid var(--line);background:var(--panel);color:var(--dim);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}.filt button.on{background:#2a323d;color:var(--text)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .ent{background:#11161c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .ent b{display:block;margin-bottom:6px;font-size:13.5px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px}
@@ -48,7 +52,7 @@ header h1 small{display:block;color:var(--dim);font-weight:400;font-size:12px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .kpi b{display:block;font-size:30px;line-height:1.1;color:var(--red)}
 .kpi span{color:var(--dim)}
-.card2{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.card2{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
 .card2 h2{margin:0 0 12px;font-size:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -152,7 +156,15 @@ td.r,th.r{text-align:right;white-space:nowrap}
   <div class="card2">
     <h2>Перечень улиц по округам (утверждённые таблицы)</h2>
     <table id="sumtab"></table>
+    <p class="note">Общие суммы протяжённости по округам посчитаны по таблицам. Стоимости по отдельным улицам в таблицах нет, только общая — 13 330 млн.</p>
     <p class="note">В таблицах 182 улицы на 52,2 км и 49 парковок. На ситуационной схеме отмечены 120 улиц на 20,35 км: город и ближайшие посёлки.</p>
+  </div>
+
+  <div class="card2">
+    <h2>Тротуары</h2>
+    <p class="note" style="margin-top:0">По таблицам: у каких улиц в проекте есть тротуар (ширина 1,5 м), а у каких нет. Отдельные тротуары (пешеходные дорожки) входят в список «с тротуаром».</p>
+    <details><summary>С тротуаром — <span id="swyc"></span></summary><ol id="swy" class="layers"></ol></details>
+    <details><summary>Без тротуара — <span id="swnc"></span></summary><ol id="swn" class="layers"></ol></details>
   </div>
 
   <div class="card2">
@@ -164,6 +176,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 <section class="page" id="list" hidden><div class="wrap">
   <h1 style="margin:0;font-size:24px">Перечень улиц и парковок</h1>
   <input class="search" id="q" placeholder="Поиск: улица, микрорайон, посёлок…">
+  <div class="filt" id="filt"><button data-f="all" class="on">Все</button><button data-f="y">С тротуаром</button><button data-f="n">Без тротуара</button><button data-f="p">Парковки</button></div>
   <div id="groups"></div>
 </div></section>
 
@@ -204,7 +217,8 @@ function entHTML(e){
   if(e.sh)rows.push(['Ширина обочин',esc(e.sh)+' м']);
   if(e.sw)rows.push(['Ширина тротуаров',esc(e.sw)+' м']);
   if(e.tip)rows.push(['Земляное полотно',esc(e.tip)]);
-  return `<div class="ent"><b>${esc(e.name)}</b><div class="kv">${rows.map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('')}</div><div class="cap">${esc(e.sec)}, № ${esc(e.no)} по перечню</div></div>`}
+  return `<div class="ent"><b>${esc(e.name)}</b><div class="kv">${rows.map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('')}</div>${swBadge(e)}<div class="cap">${esc(e.sec)}, № ${esc(e.no)} по перечню</div></div>`}
+function swBadge(e){if(e.cat==='Парковка')return '';if(e.cat==='Тротуар')return '<span class="swy">Отдельный тротуар</span>';const v=e.sw&&e.sw!=='-'?e.sw:null;return v?`<span class="swy">Тротуар есть · ${esc(v)} м</span>`:'<span class="swn">Без тротуара</span>'}
 let gallery=[],gi=0;
 function openLB(list,i){gallery=list;gi=i;showLB();$('#lb').hidden=false}
 function showLB(){const g=gallery[gi];$('#lbi').src=g.big;$('#lbt').textContent=g.cap+(gallery.length>1?`  ·  ${gi+1} / ${gallery.length}`:'');$('#lbp').style.display=$('#lbn').style.display=gallery.length>1?'':'none'}
@@ -246,26 +260,36 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset
 document.querySelectorAll('#info img').forEach(im=>im.onclick=()=>openLB([{big:im.dataset.big||im.getAttribute('src'),cap:im.dataset.cap||''}],0));
 
 function buildInfoTable(){
-  const g={};D.list.forEach(x=>{const k=x.sec;g[k]=g[k]||{n:0,m:0,p:0,on:0};if(x.cat==='Парковка')g[k].p++;else{g[k].n++;g[k].m+=parseFloat(x.len)||0}if(x.seg)g[k].on++});
-  let t='<tr><th>Округ</th><th class="r">Улиц</th><th class="r">Протяжённость</th><th class="r">Парковок</th><th class="r">Показано на карте</th></tr>',T={n:0,m:0,p:0,on:0};
-  Object.entries(g).forEach(([k,v])=>{t+=`<tr><td>${esc(k)}</td><td class="r">${v.n}</td><td class="r">${(v.m/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км</td><td class="r">${v.p}</td><td class="r">${v.on}</td></tr>`;for(const z in T)T[z]+=v[z]});
-  t+=`<tr><th>Итого</th><th class="r">${T.n}</th><th class="r">${(T.m/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км</th><th class="r">${T.p}</th><th class="r">${T.on}</th></tr>`;
+  const g={};D.list.forEach(x=>{const k=x.sec;g[k]=g[k]||{n:0,m:0,y:0,ym:0,p:0,on:0};if(x.cat==='Парковка')g[k].p++;else{g[k].n++;const l=parseFloat(x.len)||0;g[k].m+=l;if(hasSw(x)){g[k].y++;g[k].ym+=l}}if(x.seg)g[k].on++});
+  const km=v=>(v/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})+' км';
+  let t='<tr><th>Округ</th><th class="r">Улиц</th><th class="r">Протяжённость</th><th class="r">С тротуаром</th><th class="r">Без тротуара</th><th class="r">Парковок</th><th class="r">На карте</th></tr>',T={n:0,m:0,y:0,ym:0,p:0,on:0};
+  Object.entries(g).forEach(([k,v])=>{t+=`<tr><td>${esc(k)}</td><td class="r">${v.n}</td><td class="r">${km(v.m)}</td><td class="r">${v.y} · ${km(v.ym)}</td><td class="r">${v.n-v.y} · ${km(v.m-v.ym)}</td><td class="r">${v.p}</td><td class="r">${v.on}</td></tr>`;for(const z in T)T[z]+=v[z]});
+  t+=`<tr><th>Итого</th><th class="r">${T.n}</th><th class="r">${km(T.m)}</th><th class="r">${T.y} · ${km(T.ym)}</th><th class="r">${T.n-T.y} · ${km(T.m-T.ym)}</th><th class="r">${T.p}</th><th class="r">${T.on}</th></tr>`;
+  const it=x=>`<li>${esc(x.name)} — ${fmtLen(x.len)}${x.sw&&x.sw!=='-'?', тротуар '+esc(x.sw)+' м':''} <span class="note">(${esc(x.sec)}, № ${esc(x.no)})</span></li>`;
+  const st=D.list.filter(x=>x.cat!=='Парковка');
+  $('#swy').innerHTML=st.filter(hasSw).map(it).join(''); $('#swn').innerHTML=st.filter(x=>!hasSw(x)).map(it).join('');
+  $('#swyc').textContent=st.filter(hasSw).length; $('#swnc').textContent=st.filter(x=>!hasSw(x)).length;
   $('#sumtab').innerHTML=t;
 }
-function buildList(q=''){
+let FILT='all';
+const hasSw=x=>x.cat==='Тротуар'||(x.sw&&x.sw!=='-');
+function buildList(q=$('#q').value){
   q=q.trim().toLowerCase(); const g={};
-  D.list.forEach(x=>{ if(q&&!(x.name+' '+x.sec).toLowerCase().includes(q))return; (g[x.sec]=g[x.sec]||[]).push(x)});
+  D.list.forEach(x=>{ if(q&&!(x.name+' '+x.sec).toLowerCase().includes(q))return;
+    const park=x.cat==='Парковка'; if(FILT==='p'&&!park)return; if(FILT==='y'&&(park||!hasSw(x)))return; if(FILT==='n'&&(park||hasSw(x)))return;
+    (g[x.sec]=g[x.sec]||[]).push(x)});
   let h='';
   for(const [k,arr] of Object.entries(g)){
     h+=`<div class="grp"><h2>${esc(k)} <small>· ${arr.length}</small></h2>`;
     arr.forEach(x=>{ const meta=x.cat==='Парковка'?'Строительство парковки':`${fmtLen(x.len)} · ${esc(catName(x.cat))}${x.w&&x.w!=='-'?' · покрытие '+esc(x.w)+' м':''}${x.sw&&x.sw!=='-'?' · тротуар '+esc(x.sw)+' м':''}${x.tip&&x.tip!=='-'?' · '+esc(x.tip):''}`;
-      h+=`<div class="item"><span class="n">${esc(x.no)}</span><div>${esc(x.name)}${x.cat==='Парковка'?'<span class="tag">парковка</span>':''}<div class="m">${meta}</div></div>${x.seg?`<a data-seg="${x.seg}">На карте</a>`:'<span class="m">нет на схеме</span>'}</div>`});
+      h+=`<div class="item"><span class="n">${esc(x.no)}</span><div>${esc(x.name)}${x.cat==='Парковка'?'<span class="tag">парковка</span>':''}${x.cat!=='Парковка'?(hasSw(x)?' <span class="swy" style="margin:0 0 0 6px">тротуар</span>':' <span class="swn" style="margin:0 0 0 6px">без тротуара</span>'):''}<div class="m">${meta}</div></div>${x.seg?`<a data-seg="${x.seg}">На карте</a>`:'<span class="m">нет на схеме</span>'}</div>`});
     h+='</div>';
   }
   $('#groups').innerHTML=h||'<p class="note">Ничего не найдено.</p>';
   $('#groups').querySelectorAll('a[data-seg]').forEach(a=>a.onclick=()=>{tab('map');openSeg(+a.dataset.seg)});
 }
 $('#q').oninput=e=>buildList(e.target.value);
+document.querySelectorAll('#filt button').forEach(b=>b.onclick=()=>{FILT=b.dataset.f;document.querySelectorAll('#filt button').forEach(c=>c.classList.toggle('on',c===b));buildList()});
 
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;draw();buildInfoTable();buildList();
   const all=L.featureGroup(Object.values(layers).map(o=>o.ln)); map.fitBounds(all.getBounds(),{padding:[30,30]});
