@@ -156,6 +156,17 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .lb .x{top:14px;right:14px;width:40px;height:40px;font-size:22px}
 .lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:26px;cursor:pointer}
 .lb .pv{left:10px}.lb .nx{right:10px}
+.nbw{background:none;border:0}
+.nb{position:absolute;left:0;top:0;transform:translate(-50%,-50%);min-width:24px;height:24px;padding:0 5px;box-sizing:border-box;border-radius:12px;color:#fff;font:700 11.5px/20px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);white-space:nowrap;cursor:pointer;transition:transform .15s}
+.nb.ap{border-style:dashed}
+.nb.on{transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 0 3px #ffd54a,0 1px 5px rgba(0,0,0,.5)}
+.zlo .nb{transform:translate(-50%,-50%) scale(.42);font-size:0}
+.zlo .nb.on{transform:translate(-50%,-50%) scale(.7)}
+.legend .lr{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;max-width:330px}
+.legend .lr span{display:inline-flex;align-items:center;gap:5px}
+.legend .lr b{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.legend .dsh{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px dashed #555;vertical-align:middle;margin-right:5px}
+.apx{background:#fff7e6;border:1px solid #f5d08a;color:#7a4b00;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:8px}
 .leaflet-tooltip.lbl{background:rgba(15,19,24,.9);color:#fff;border:0;font-size:12px;border-radius:6px}
 @media (max-width:760px){
   header{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 10px;gap:6px}
@@ -182,7 +193,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
   </div>
 </header>
 <div id="map"></div>
-<div class="legend"><i></i>Проектные улицы — нажмите на линию</div>
+<div class="legend"><div><i></i>Улица по схеме · номер как в перечне</div><div style="margin-top:4px"><span class="dsh"></span>Место приблизительное (адрес из перечня)</div><div class="lr" id="lgd"></div></div>
 <aside id="card" hidden></aside>
 
 <section class="page" id="info" hidden><div class="wrap">
@@ -347,6 +358,13 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/Worl
 function title(f){
   if(f.entries.length){const e=f.entries[0];let t=e.name.replace(/^(Мкр\.|мкр\.)\s*/i,'мкр. ');return f.entries.length>1?t+' и ещё '+(f.entries.length-1):t}
   return f.osm.length?f.osm.join(', '):'Проектная улица'}
+const SECC={'Городская часть':'#d92d2a','Алмалинский с/о':'#2563eb','Кайыршахтинский с/о':'#7c3aed','Кенузекский с/о':'#059669','Атырауский с/о':'#d97706','Еркинкалинский с/о':'#db2777','Дамбинский с/о':'#0891b2'};
+const secShort=s=>s==='Городская часть'?'Город':s.replace(' с/о',' с/о');
+let badges={},pins={},pinSel=null;
+function midOf(g){let L=0;const d=[];for(let i=1;i<g.length;i++){const a=map.latLngToLayerPoint(g[i-1]),b=map.latLngToLayerPoint(g[i]);const l=a.distanceTo(b);d.push(l);L+=l}
+  let h=L/2;for(let i=0;i<d.length;i++){if(h<=d[i]){const t=d[i]?h/d[i]:0;return [g[i][0]+(g[i+1][0]-g[i][0])*t,g[i][1]+(g[i+1][1]-g[i][1])*t]}h-=d[i]}return g[0]}
+function nbIcon(txt,col,ap,on){return L.divIcon({className:'nbw',iconSize:null,html:`<div class="nb${ap?' ap':''}${on?' on':''}" style="background:${col}">${esc(txt)}</div>`})}
+function featLabel(f){const n=f.entries.map(e=>e.no);return n.length>3?n.slice(0,2).join(', ')+' +'+(n.length-2):n.join(', ')}
 function styleFor(f,on){return {color:on?'#ffd54a':'#ff3b30',weight:on?8:5,opacity:on?.95:.8,lineCap:'round'}}
 function draw(){
   D.feats.forEach(f=>{
@@ -356,7 +374,35 @@ function draw(){
     hit.on('click',()=>openSeg(f.id,false)); ln.on('click',()=>openSeg(f.id,false));
     hit.bindTooltip(esc(title(f)),{className:'lbl',sticky:true});
     layers[f.id]={ln,casing,f};
+    if(f.entries.length){const col=SECC[f.entries[0].sec]||'#d92d2a';
+      const b=L.marker(midOf(f.geom),{icon:nbIcon(featLabel(f),col,false,false),riseOnHover:true,zIndexOffset:500}).addTo(map);
+      b.on('click',()=>openSeg(f.id,false)); b.bindTooltip(esc(f.entries.map(e=>'№ '+e.no+' — '+e.name).join('\n')),{className:'lbl',direction:'top',offset:[0,-12]});
+      badges[f.id]={b,col,txt:featLabel(f)};}
   });
+  (D.pts||[]).forEach((p,k)=>{const x=D.list[p.i],col=SECC[x.sec]||'#555';
+    const m=L.marker(p.ll,{icon:nbIcon(x.no,col,true,false),riseOnHover:true}).addTo(map);
+    m.on('click',()=>openPt(k,false)); m.bindTooltip(esc('№ '+x.no+' — '+x.name+' ('+secShort(x.sec)+', место приблизительно)'),{className:'lbl',direction:'top',offset:[0,-12]});
+    pins[k]={m,col,x};});
+  const used=new Set([...D.feats.flatMap(f=>f.entries.map(e=>e.sec)),...(D.pts||[]).map(p=>D.list[p.i].sec)]);
+  $('#lgd').innerHTML=Object.entries(SECC).filter(([k])=>used.has(k)).map(([k,c])=>`<span><b style="background:${c}"></b>${esc(secShort(k))}</span>`).join('');
+  const zc=()=>map.getContainer().classList.toggle('zlo',map.getZoom()<14);map.on('zoomend',zc);zc();
+}
+function markBadge(id,on){const o=badges[id];if(o)o.b.setIcon(nbIcon(o.txt,o.col,false,on))}
+function markPin(k,on){const o=pins[k];if(o)o.m.setIcon(nbIcon(o.x.no,o.col,true,on))}
+function unselAll(){if(sel&&layers[sel]){layers[sel].ln.setStyle(styleFor(layers[sel].f,false));markBadge(sel,false)}sel=null;if(pinSel!=null){markPin(pinSel,false);pinSel=null}}
+function openPt(k,fly=true){
+  const p=D.pts[k],x=D.list[p.i];unselAll();pinSel=k;markPin(k,true);pins[k].m.setZIndexOffset(1000);
+  if(fly){const mob=innerWidth<=760;map.setView(p.ll,16);if(!mob)map.panBy([-200,0],{animate:false});else map.panBy([0,Math.round(map.getSize().y*0.3)],{animate:false})}
+  const f={entries:[x],cands:[]};
+  let h=`<div class="hd"><span class="num" style="background:${SECC[x.sec]||'#555'}">№ ${esc(x.no)} · ${esc(secShort(x.sec))}</span><h2>${esc(x.name)}</h2><div class="sub">${esc(x.sec)}</div><button class="x" id="cx" aria-label="Закрыть">×</button></div>`;
+  h+=`<div class="sec"><div class="apx"><b>Место на карте приблизительное.</b> На ситуационных схемах этой улицы нет, метка поставлена по адресу из перечня: ${esc(p.how)}.</div></div>`;
+  {const vz=vizFor(f);h+=`<div class="sec"><h3>Как будет выглядеть</h3><div class="vizc">${vz.map((v,i)=>`<img src="${v.big.replace('.jpg','_s.jpg')}" data-v="${i}" alt="">`).join('')}</div><div class="note" style="margin-top:6px">Визуализация по типу улицы, не фото этой улицы.</div></div>`;}
+  h+=`<div class="sec"><h3>По проекту</h3>${entHTML(x)}</div>`;
+  h+=`<div class="sec"><h3>Новое покрытие</h3><div class="note">Асфальтобетон по конструкции тип А или тип Б: слои и толщины во вкладке «Общая информация».</div><button class="btn" id="toinfo">Конструкция и текущее состояние</button></div>`;
+  const c=$('#card'); c.innerHTML=h; c.hidden=false; c.scrollTop=0;
+  $('#cx').onclick=closeCard; $('#toinfo').onclick=()=>tab('info');
+  {const vz=vizFor(f);c.querySelectorAll('.vizc img').forEach(im=>im.onclick=()=>openLB(vz,+im.dataset.v));}
+  history.replaceState(null,'','#p-'+k);
 }
 function entHTML(e){
   const rows=[['Протяжённость',fmtLen(e.len)],['Категория',esc(catName(e.cat))]];
@@ -386,11 +432,11 @@ function vizFor(f){const e=(f.entries[0]||f.cands[0]);if(!e)return [VIZ.sw,VIZ.l
   const k=e.cat==='Проезд'?'pr':(e.cat==='Тротуар'||(e.sw&&e.sw!=='-'))?'sw':'iv';return [VIZ[k],VIZ.layers]}
 function openSeg(id,fit=true){
   const o=layers[id]; if(!o)return; const f=o.f;
-  if(sel&&layers[sel]){layers[sel].ln.setStyle(styleFor(layers[sel].f,false))}
-  sel=id; o.ln.setStyle(styleFor(f,true)); o.ln.bringToFront();
-  if(fit){const mob=innerWidth<=760;map.fitBounds(o.ln.getBounds(),mob?{paddingTopLeft:[30,30],paddingBottomRight:[30,innerHeight*0.62],maxZoom:17}:{paddingTopLeft:[440,60],paddingBottomRight:[60,60],maxZoom:17})}
+  unselAll();
+  sel=id; o.ln.setStyle(styleFor(f,true)); o.ln.bringToFront(); markBadge(id,true);
+  if(fit){const mob=innerWidth<=760;map.fitBounds(o.ln.getBounds(),mob?{paddingTopLeft:[30,20],paddingBottomRight:[30,Math.round(map.getSize().y*0.55)],maxZoom:17}:{paddingTopLeft:[440,60],paddingBottomRight:[60,60],maxZoom:17})}
   const ph=f.photos.flatMap(p=>{const a=p.f.replace('ph_','after_'),o=[{big:p.f,small:p.f.replace('.jpg','_s.jpg'),cap:p.cap.replace(' — текущее состояние','')+' — сейчас',b:'Сейчас'}];if(AFTER.has(a))o.push({big:a,small:a.replace('.jpg','_s.jpg'),cap:p.cap.replace(' — текущее состояние','')+' — после строительства (визуализация)',b:'После',af:1});return o});
-  let h=`<div class="hd"><span class="num">Участок ${f.id}</span><h2>${esc(title(f))}</h2><div class="sub">${esc([f.district,f.city].filter(Boolean).join(' · '))}${f.osm.length&&f.entries.length?' · на карте: '+esc(f.osm.join(', ')):''}</div><button class="x" id="cx" aria-label="Закрыть">×</button></div>`;
+  let h=`<div class="hd"><span class="num">${f.entries.length?'№ '+esc(f.entries.map(e=>e.no).join(', '))+' · '+esc(secShort(f.entries[0].sec)):'Участок '+f.id}</span><h2>${esc(title(f))}</h2><div class="sub">${esc([f.district,f.city].filter(Boolean).join(' · '))}${f.osm.length&&f.entries.length?' · на карте: '+esc(f.osm.join(', ')):''}</div><button class="x" id="cx" aria-label="Закрыть">×</button></div>`;
   h+=`<div class="sec"><h3>Фото: сейчас и после</h3>${ph.length?`<div class="photos">${ph.map((p,i)=>`<div style="position:relative"><img src="${p.small}" data-i="${i}" alt=""><span class="bdg${p.af?' af':''}">${p.b}</span><div class="cap">${esc(p.cap)}</div></div>`).join('')}</div>`:`<div class="nophoto">Фото этой улицы пока нет.</div>`}</div>`;
   {const vz=vizFor(f);h+=`<div class="sec"><h3>Как будет выглядеть</h3><div class="vizc">${vz.map((v,i)=>`<img src="${v.big.replace('.jpg','_s.jpg')}" data-v="${i}" alt="">`).join('')}</div><div class="note" style="margin-top:6px">Визуализация по типу улицы, не фото этой улицы.</div></div>`;}
   if(f.entries.length){h+=`<div class="sec"><h3>По проекту</h3>${f.entries.map(entHTML).join('')}</div>`}
@@ -404,7 +450,7 @@ function openSeg(id,fit=true){
   {const vz=vizFor(f);c.querySelectorAll('.vizc img').forEach(im=>im.onclick=()=>openLB(vz,+im.dataset.v));}
   history.replaceState(null,'','#s-'+id);
 }
-function closeCard(){ $('#card').hidden=true; if(sel&&layers[sel])layers[sel].ln.setStyle(styleFor(layers[sel].f,false)); sel=null; history.replaceState(null,'',location.pathname+location.search)}
+function closeCard(){ $('#card').hidden=true; unselAll(); history.replaceState(null,'',location.pathname+location.search)}
 map.on('click',e=>{ if(e.originalEvent&&e.originalEvent.target&&e.originalEvent.target.closest&&e.originalEvent.target.closest('.leaflet-interactive'))return; });
 
 function tab(t){
@@ -418,11 +464,11 @@ document.querySelectorAll('#info img').forEach(im=>im.onclick=()=>openLB([{big:i
 document.querySelectorAll('#viz img').forEach(im=>im.onclick=()=>openLB(VIZL,+im.dataset.i));
 
 function buildInfoTable(){
-  const g={};D.list.forEach(x=>{const k=x.sec;g[k]=g[k]||{n:0,m:0,y:0,ym:0,p:0,on:0};if(x.cat==='Парковка')g[k].p++;else{g[k].n++;const l=parseFloat(x.len)||0;g[k].m+=l;if(hasSw(x)){g[k].y++;g[k].ym+=l}}if(x.seg)g[k].on++});
+  const g={};D.list.forEach(x=>{const k=x.sec;g[k]=g[k]||{n:0,m:0,y:0,ym:0,p:0,on:0};if(x.cat==='Парковка')g[k].p++;else{g[k].n++;const l=parseFloat(x.len)||0;g[k].m+=l;if(hasSw(x)){g[k].y++;g[k].ym+=l}}if(x.seg)g[k].on++;else if(x.pt!=null)g[k].ap=(g[k].ap||0)+1});
   const km=v=>(v/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})+' км';
-  let t='<tr><th>Округ</th><th class="r">Улиц</th><th class="r">Протяжённость</th><th class="r">С тротуаром</th><th class="r">Без тротуара</th><th class="r">Парковок</th><th class="r">На карте</th></tr>',T={n:0,m:0,y:0,ym:0,p:0,on:0};
-  Object.entries(g).forEach(([k,v])=>{t+=`<tr><td>${esc(k)}</td><td class="r">${v.n}</td><td class="r">${km(v.m)}</td><td class="r">${v.y} · ${km(v.ym)}</td><td class="r">${v.n-v.y} · ${km(v.m-v.ym)}</td><td class="r">${v.p}</td><td class="r">${v.on}</td></tr>`;for(const z in T)T[z]+=v[z]});
-  t+=`<tr><th>Итого</th><th class="r">${T.n}</th><th class="r">${km(T.m)}</th><th class="r">${T.y} · ${km(T.ym)}</th><th class="r">${T.n-T.y} · ${km(T.m-T.ym)}</th><th class="r">${T.p}</th><th class="r">${T.on}</th></tr>`;
+  let t='<tr><th>Округ</th><th class="r">Улиц</th><th class="r">Протяжённость</th><th class="r">С тротуаром</th><th class="r">Без тротуара</th><th class="r">Парковок</th><th class="r">По схеме</th><th class="r">Приблизительно</th></tr>',T={n:0,m:0,y:0,ym:0,p:0,on:0,ap:0};
+  Object.entries(g).forEach(([k,v])=>{t+=`<tr><td>${esc(k)}</td><td class="r">${v.n}</td><td class="r">${km(v.m)}</td><td class="r">${v.y} · ${km(v.ym)}</td><td class="r">${v.n-v.y} · ${km(v.m-v.ym)}</td><td class="r">${v.p}</td><td class="r">${v.on}</td><td class="r">${v.ap||0}</td></tr>`;for(const z in T)T[z]+=(v[z]||0)});
+  t+=`<tr><th>Итого</th><th class="r">${T.n}</th><th class="r">${km(T.m)}</th><th class="r">${T.y} · ${km(T.ym)}</th><th class="r">${T.n-T.y} · ${km(T.m-T.ym)}</th><th class="r">${T.p}</th><th class="r">${T.on}</th><th class="r">${T.ap}</th></tr>`;
   const it=x=>`<li>${esc(x.name)} — ${fmtLen(x.len)}${x.sw&&x.sw!=='-'?', тротуар '+esc(x.sw)+' м':''} <span class="note">(${esc(x.sec)}, № ${esc(x.no)})</span></li>`;
   const st=D.list.filter(x=>x.cat!=='Парковка');
   $('#swy').innerHTML=st.filter(hasSw).map(it).join(''); $('#swn').innerHTML=st.filter(x=>!hasSw(x)).map(it).join('');
@@ -446,18 +492,20 @@ function buildList(q=$('#q').value){
   for(const [k,arr] of Object.entries(g)){
     h+=`<div class="grp"><h2>${esc(k)} <small>· ${arr.length}</small></h2>`;
     arr.forEach(x=>{ const meta=x.cat==='Парковка'?'Строительство парковки':`${fmtLen(x.len)} · ${esc(catName(x.cat))}${x.w&&x.w!=='-'?' · покрытие '+esc(x.w)+' м':''}${x.sw&&x.sw!=='-'?' · тротуар '+esc(x.sw)+' м':''}${x.tip&&x.tip!=='-'?' · '+esc(x.tip):''}`;
-      h+=`<div class="item"><span class="n">${esc(x.no)}</span><div>${esc(x.name)}${x.cat==='Парковка'?'<span class="tag">парковка</span>':''}${x.cat!=='Парковка'?(hasSw(x)?' <span class="swy" style="margin:0 0 0 6px">тротуар</span>':' <span class="swn" style="margin:0 0 0 6px">без тротуара</span>'):''}<div class="m">${meta}</div></div>${x.seg?`<a data-seg="${x.seg}">На карте</a>`:'<span class="m">нет на схеме</span>'}</div>`});
+      h+=`<div class="item"><span class="n">${esc(x.no)}</span><div>${esc(x.name)}${x.cat==='Парковка'?'<span class="tag">парковка</span>':''}${x.cat!=='Парковка'?(hasSw(x)?' <span class="swy" style="margin:0 0 0 6px">тротуар</span>':' <span class="swn" style="margin:0 0 0 6px">без тротуара</span>'):''}<div class="m">${meta}</div></div>${x.seg?`<a data-seg="${x.seg}">На карте</a>`:x.pt!=null?`<a data-pt="${x.pt}" title="Место приблизительное">На карте ≈</a>`:'<span class="m">нет на схеме</span>'}</div>`});
     h+='</div>';
   }
   $('#groups').innerHTML=h||'<p class="note">Ничего не найдено.</p>';
   $('#groups').querySelectorAll('a[data-seg]').forEach(a=>a.onclick=()=>{tab('map');openSeg(+a.dataset.seg)});
+  $('#groups').querySelectorAll('a[data-pt]').forEach(a=>a.onclick=()=>{tab('map');setTimeout(()=>openPt(+a.dataset.pt),60)});
 }
 $('#q').oninput=e=>buildList(e.target.value);
 document.querySelectorAll('#filt button').forEach(b=>b.onclick=()=>{FILT=b.dataset.f;document.querySelectorAll('#filt button').forEach(c=>c.classList.toggle('on',c===b));buildList()});
 
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;draw();buildInfoTable();buildList();
-  const all=L.featureGroup(Object.values(layers).map(o=>o.ln)); map.fitBounds(all.getBounds(),{padding:[30,30]});
+  const all=L.featureGroup([...Object.values(layers).map(o=>o.ln),...Object.values(pins).map(o=>o.m)]); map.fitBounds(all.getBounds(),{padding:[30,30],animate:false});
   const m=location.hash.match(/^#s-(\d+)/); if(m)openSeg(+m[1]);
+  const mp=location.hash.match(/^#p-(\d+)/); if(mp)openPt(+mp[1]);
 });
 </script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.164.1/build/three.module.js","three/addons/":"https://unpkg.com/three@0.164.1/examples/jsm/"}}</script>
