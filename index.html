@@ -45,8 +45,11 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .viz figcaption b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
 .viz figure.wide{grid-column:1/-1}
 .ba{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.ba .pr{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px}
-.ba .pr.w{grid-column:1/-1}
+.ba{grid-template-columns:repeat(4,1fr)}
+.ba .pr{display:grid;grid-template-columns:1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px}
+.ba .pr.w{grid-column:span 2}
+.ba .pr.w:last-child{grid-column:1/-1}
+.ba .pr.w:last-child img{aspect-ratio:21/8}
 .ba .pr>div{position:relative}
 .ba img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block;cursor:zoom-in}
 .ba .pr.w img{aspect-ratio:16/9}
@@ -54,7 +57,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .bdg{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;color:#fff;background:rgba(24,33,46,.8)}
 .bdg.af{background:#1f8a4c}
 .photos .bdg{left:4px;top:4px}
-@media (max-width:760px){.ba{grid-template-columns:1fr}}
+@media (max-width:760px){.ba{grid-template-columns:1fr 1fr}.ba .pr.w{grid-column:1/-1}}
 .viz figure.wide img{aspect-ratio:auto}
 @media (max-width:760px){.viz{grid-template-columns:1fr}}
 .vizc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block}
@@ -203,15 +206,15 @@ td.r,th.r{text-align:right;white-space:nowrap}
   <div class="warn">В жилых районах на дорогах отсутствует асфальтирование.</div>
 
   <div class="card2" id="cost">
-    <h2>Стоимость проектов: до и после корректировки</h2>
+    <h2>Стоимость проектов после корректировки</h2>
     <p class="note" style="margin-top:0">Данные из письма акиму о снижении стоимости проектов (по состоянию на 17.07.2026). Суммы в миллионах тенге.</p>
     <table class="cost">
-      <thead><tr><th>Проект</th><th>Улиц · км</th><th>До корректировки</th><th>После корректировки</th><th>Снижение</th></tr></thead>
+      <thead><tr><th>Проект</th><th>Улиц · км</th><th>После корректировки</th><th>Снижение</th></tr></thead>
       <tbody>
-        <tr class="me"><td data-l="Проект"><b>Строительство автомобильных дорог в городе Атырау</b><span class="tag">этот проект</span><small>Заключение ГЭ № AEG-0020/25 от 26.09.2025</small></td><td data-l="Улиц · км">58 · 20,2 км</td><td data-l="До корректировки"><span class="old">13 328,8</span><small>659,8 млн за 1 км</small></td><td data-l="После корректировки"><b>11 700,0</b><small>579,2 млн за 1 км</small></td><td data-l="Снижение" class="down">−1 628,8<small>−12,2%</small></td></tr>
-        <tr><td data-l="Проект"><b>Автодороги сельских округов</b><small>Алмалы, Атырау, Еркинкала, Дамба, Кенузек, Кайыршахты · ГЭ № AEG-0015/25 от 01.07.2025</small></td><td data-l="Улиц · км">69 · 36,95 км</td><td data-l="До корректировки"><span class="old">12 732,4</span><small>344,6 млн за 1 км</small></td><td data-l="После корректировки"><b>11 478,3</b><small>310,6 млн за 1 км</small></td><td data-l="Снижение" class="down">−1 254,1<small>−9,8%</small></td></tr>
+        <tr class="me"><td data-l="Проект"><b>Строительство автомобильных дорог в городе Атырау</b><span class="tag">этот проект</span><small>Заключение ГЭ № AEG-0020/25 от 26.09.2025</small></td><td data-l="Улиц · км">58 · 20,2 км</td><td data-l="После корректировки"><b>11 700,0</b><small>579,2 млн за 1 км</small></td><td data-l="Снижение" class="down">−1 628,8<small>−12,2%</small></td></tr>
+        <tr><td data-l="Проект"><b>Автодороги сельских округов</b><small>Алмалы, Атырау, Еркинкала, Дамба, Кенузек, Кайыршахты · ГЭ № AEG-0015/25 от 01.07.2025</small></td><td data-l="Улиц · км">69 · 36,95 км</td><td data-l="После корректировки"><b>11 478,3</b><small>310,6 млн за 1 км</small></td><td data-l="Снижение" class="down">−1 254,1<small>−9,8%</small></td></tr>
       </tbody>
-      <tfoot><tr><td data-l="Проект">Итого по двум проектам</td><td data-l="Улиц · км">127 · 57,15 км</td><td data-l="До корректировки"><span class="old">26 061,2</span></td><td data-l="После корректировки">23 178,3</td><td data-l="Снижение" class="down">−2 882,9<small>−11,1%</small></td></tr></tfoot>
+      <tfoot><tr><td data-l="Проект">Итого по двум проектам</td><td data-l="Улиц · км">127 · 57,15 км</td><td data-l="После корректировки">23 178,3</td><td data-l="Снижение" class="down">−2 882,9<small>−11,1%</small></td></tr></tfoot>
     </table>
     <p class="note">По обоим проектам подрядчик пока не определён: готовится бюджетная заявка на выбор подрядной организации. В презентации у проекта указано 120 улиц и 20,35 км, в письме — 58 улиц и 20,2 км.</p>
   </div>
@@ -238,8 +241,8 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
   <div class="card2" id="after">
     <h2>После строительства</h2>
-    <p class="note" style="margin-top:0">Те же места до и после строительства. «После» — это визуализация проекта, а не фото. Нажмите на картинку, чтобы открыть крупно.</p>
-    <div class="ba"><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 1</div><div><img src="ph_smp1_s.jpg" data-big="ph_smp1.jpg" data-cap="мкр. СМП / Привокзальный — фото 1 — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_smp1_s.jpg" data-big="after_smp1.jpg" data-cap="мкр. СМП / Привокзальный — фото 1 — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 2</div><div><img src="ph_smp2_s.jpg" data-big="ph_smp2.jpg" data-cap="мкр. СМП / Привокзальный — фото 2 — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_smp2_s.jpg" data-big="after_smp2.jpg" data-cap="мкр. СМП / Привокзальный — фото 2 — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 3</div><div><img src="ph_smp3_s.jpg" data-big="ph_smp3.jpg" data-cap="мкр. СМП / Привокзальный — фото 3 — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_smp3_s.jpg" data-big="after_smp3.jpg" data-cap="мкр. СМП / Привокзальный — фото 3 — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 4</div><div><img src="ph_smp4_s.jpg" data-big="ph_smp4.jpg" data-cap="мкр. СМП / Привокзальный — фото 4 — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_smp4_s.jpg" data-big="after_smp4.jpg" data-cap="мкр. СМП / Привокзальный — фото 4 — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr w"><div class="t">ул. Ю. Баласагуна</div><div><img src="ph_balasagun_s.jpg" data-big="ph_balasagun.jpg" data-cap="ул. Ю. Баласагуна — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_balasagun_s.jpg" data-big="after_balasagun.jpg" data-cap="ул. Ю. Баласагуна — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr w"><div class="t">ул. Бесшатыр</div><div><img src="ph_besshatyr_s.jpg" data-big="ph_besshatyr.jpg" data-cap="ул. Бесшатыр — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_besshatyr_s.jpg" data-big="after_besshatyr.jpg" data-cap="ул. Бесшатыр — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr w"><div class="t">ул. Кендерли</div><div><img src="ph_kendirli_s.jpg" data-big="ph_kendirli.jpg" data-cap="ул. Кендерли — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_kendirli_s.jpg" data-big="after_kendirli.jpg" data-cap="ул. Кендерли — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div></div>
+    <p class="note" style="margin-top:0">Как будут выглядеть эти места после строительства. Это визуализация проекта, а не фото. Нажмите на картинку, чтобы открыть крупно.</p>
+    <div class="ba"><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 1</div><div><img src="after_smp1_s.jpg" data-big="after_smp1.jpg" data-cap="мкр. СМП / Привокзальный — фото 1 — после строительства (визуализация)" alt=""></div></div><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 2</div><div><img src="after_smp2_s.jpg" data-big="after_smp2.jpg" data-cap="мкр. СМП / Привокзальный — фото 2 — после строительства (визуализация)" alt=""></div></div><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 3</div><div><img src="after_smp3_s.jpg" data-big="after_smp3.jpg" data-cap="мкр. СМП / Привокзальный — фото 3 — после строительства (визуализация)" alt=""></div></div><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 4</div><div><img src="after_smp4_s.jpg" data-big="after_smp4.jpg" data-cap="мкр. СМП / Привокзальный — фото 4 — после строительства (визуализация)" alt=""></div></div><div class="pr w"><div class="t">ул. Ю. Баласагуна</div><div><img src="after_balasagun_s.jpg" data-big="after_balasagun.jpg" data-cap="ул. Ю. Баласагуна — после строительства (визуализация)" alt=""></div></div><div class="pr w"><div class="t">ул. Бесшатыр</div><div><img src="after_besshatyr_s.jpg" data-big="after_besshatyr.jpg" data-cap="ул. Бесшатыр — после строительства (визуализация)" alt=""></div></div><div class="pr w"><div class="t">ул. Кендерли</div><div><img src="after_kendirli_s.jpg" data-big="after_kendirli.jpg" data-cap="ул. Кендерли — после строительства (визуализация)" alt=""></div></div></div>
   </div>
 
   <div class="card2">
