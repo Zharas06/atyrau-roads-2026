@@ -59,7 +59,8 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .legend{position:fixed;right:12px;bottom:24px;z-index:800;background:rgba(255,255,255,.96);box-shadow:0 4px 14px rgba(16,24,40,.12);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px}
 .legend i{display:inline-block;width:26px;height:4px;background:var(--red);vertical-align:middle;margin-right:6px;border-radius:2px}
 /* info */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0 24px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:8px 0 20px}
+.kgh{margin:18px 0 0;font-size:15px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
 .kpi{background:var(--panel);box-shadow:0 1px 2px rgba(16,24,40,.05);border:1px solid var(--line);border-radius:14px;padding:16px}
 .kpi b{display:block;font-size:30px;line-height:1.1;color:var(--red)}
 .kpi span{color:var(--dim)}
@@ -166,12 +167,21 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
 <section class="page" id="info" hidden><div class="wrap">
   <h1 style="margin:0;font-size:24px">Общая информация о проекте</h1>
+  <h3 class="kgh">Городские улицы</h3>
   <div class="kpis">
     <div class="kpi"><b>120</b><span>улиц</span></div>
     <div class="kpi"><b>20,35 км</b><span>общая протяжённость</span></div>
     <div class="kpi"><b>11 700 млн</b><span>стоимость после корректировки<br><s style="color:var(--dim)">было 13 329 млн</s> · −1 629 млн (−12,2%)</span></div>
     <div class="kpi"><b style="font-size:20px;color:var(--text)">ТОО «Улмад»</b><span>генпроектировщик</span></div>
-    <div class="kpi"><b style="font-size:20px;color:var(--text)">сентябрь 2025</b><span>заключение государственной экспертизы</span></div>
+    <div class="kpi"><b style="font-size:20px;color:var(--text)">сентябрь 2025</b><span>заключение ГЭ № AEG-0020/25</span></div>
+  </div>
+  <h3 class="kgh">Сельские округа</h3>
+  <div class="kpis">
+    <div class="kpi"><b>69</b><span>улиц</span></div>
+    <div class="kpi"><b>36,95 км</b><span>общая протяжённость</span></div>
+    <div class="kpi"><b>11 478 млн</b><span>стоимость после корректировки<br><s style="color:var(--dim)">было 12 732 млн</s> · −1 254 млн (−9,8%)</span></div>
+    <div class="kpi"><b style="font-size:20px;color:var(--text)">6 округов</b><span>Алмалы, Атырау, Еркинкала, Дамба, Кенузек, Кайыршахты</span></div>
+    <div class="kpi"><b style="font-size:20px;color:var(--text)">июль 2025</b><span>заключение ГЭ № AEG-0015/25</span></div>
   </div>
   <div class="warn">В жилых районах на дорогах отсутствует асфальтирование.</div>
 
@@ -212,7 +222,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 
   <div class="card2">
     <h2>Конструкция дорожной одежды: городские улицы</h2>
-    <p class="note" style="margin-top:0">Новое покрытие, которое будет уложено. Красным выделены слои, отмеченные так в презентации.</p>
+    <p class="note" style="margin-top:0">Новое покрытие для городских улиц (слайд 31). Красным выделены слои, отмеченные так в презентации.</p>
     <div class="grid2">
       <div><img src="type_a.jpg" data-cap="Тип А" alt="Тип А"><h3 style="margin:12px 0 0">Тип А · общая толщина 72 см</h3>
         <ol class="layers"><li>Мелкозернистый плотный асфальтобетон — 5 см</li><li>Крупнозернистый плотный асфальтобетон — 10 см</li><li class="hl">Крупнозернистый плотный асфальтобетон — 12 см</li><li>Щебёночно-гравийно-песчаная смесь С6 — 20 см</li><li>Георешётка Triax 1520-L</li><li class="hl">Гравийная смесь С4 — 25 см (замена на ПГС)</li></ol></div>
@@ -220,6 +230,18 @@ td.r,th.r{text-align:right;white-space:nowrap}
         <ol class="layers"><li>Мелкозернистый плотный асфальтобетон — 5 см</li><li>Крупнозернистый плотный асфальтобетон — 8 см</li><li>Щебёночно-гравийно-песчаная смесь С6 — 20 см</li><li>Георешётка Triax 1520-L</li><li class="hl">Гравийная смесь С4 — 30 см (замена на ПГС)</li></ol></div>
     </div>
     <p class="note">Асфальтобетон: тип А — 27 см в три слоя, тип Б — 13 см в два слоя. В презентации не указано, какой тип на какой улице.</p>
+  </div>
+
+  <div class="card2">
+    <h2>Конструкция дорожной одежды: сельские округа</h2>
+    <p class="note" style="margin-top:0">Новое покрытие для дорог сельских округов (слайд 39). Красным выделены слои, отмеченные так в презентации.</p>
+    <div class="grid2">
+      <div><img src="rural_a.jpg" data-cap="Сельские округа, тип А — нагрузка А2" alt="Тип А"><h3 style="margin:12px 0 0">Тип А · нагрузка А2 · 72 см</h3>
+        <ol class="layers"><li>Мелкозернистый плотный асфальтобетон — 5 см</li><li>Крупнозернистый плотный асфальтобетон — 10 см</li><li class="hl">Крупнозернистый плотный асфальтобетон — 12 см</li><li>Щебёночно-гравийно-песчаная смесь С6 — 20 см</li><li>Георешётка Triax 1520-S</li><li class="hl">Гравийная смесь С4 — 25 см (замена на ПГС)</li></ol></div>
+      <div><img src="rural_b.jpg" data-cap="Сельские округа, тип Б — нагрузка А1" alt="Тип Б"><h3 style="margin:12px 0 0">Тип Б · нагрузка А1 · 63 см</h3>
+        <ol class="layers"><li>Мелкозернистый плотный асфальтобетон — 5 см</li><li>Крупнозернистый плотный асфальтобетон — 8 см</li><li>Щебёночно-гравийно-песчаная смесь С6 — 20 см</li><li>Георешётка Triax 1520-S</li><li class="hl">Гравийная смесь С4 — 30 см (замена на ПГС)</li></ol></div>
+    </div>
+    <p class="note">Отличие от городских улиц: георешётка Triax 1520-S вместо 1520-L. Тип А рассчитан на нагрузку А2, тип Б — на нагрузку А1.</p>
   </div>
 
   <div class="card2" id="viz">
