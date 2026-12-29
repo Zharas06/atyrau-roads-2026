@@ -44,6 +44,17 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .viz figcaption{padding:10px 12px;font-size:13px;color:var(--dim)}
 .viz figcaption b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
 .viz figure.wide{grid-column:1/-1}
+.ba{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.ba .pr{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px}
+.ba .pr.w{grid-column:1/-1}
+.ba .pr>div{position:relative}
+.ba img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block;cursor:zoom-in}
+.ba .pr.w img{aspect-ratio:16/9}
+.ba .pr .t{grid-column:1/-1;font-weight:600;font-size:14px;padding:4px 4px 2px}
+.bdg{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;color:#fff;background:rgba(24,33,46,.8)}
+.bdg.af{background:#1f8a4c}
+.photos .bdg{left:4px;top:4px}
+@media (max-width:760px){.ba{grid-template-columns:1fr}}
 .viz figure.wide img{aspect-ratio:auto}
 @media (max-width:760px){.viz{grid-template-columns:1fr}}
 .vizc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block}
@@ -125,7 +136,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .skhud b{display:block;font-size:15px}.skhud span{font-size:12px;color:#cbd3dc}
 .skleg{position:absolute;left:12px;bottom:12px;background:rgba(15,19,24,.88);color:#fff;border-radius:10px;padding:9px 12px;font-size:12.5px;pointer-events:none;max-width:calc(100% - 150px)}
 .skleg b{display:block;margin-bottom:5px;font-size:13px}.skleg div{display:flex;align-items:center;gap:8px;margin:3px 0}.skleg i{display:inline-block;width:22px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.25)}.skleg .tot{margin-top:6px;color:#cbd3dc}
-@media (max-width:760px){.skleg{font-size:11px;padding:6px 9px;max-width:calc(100% - 20px);bottom:56px}}
+@media (max-width:760px){.skleg{position:static;margin-top:8px;max-width:none;font-size:12px;padding:9px 12px}.skhud{padding:6px 10px}.skhud b{font-size:13px}.skhud span{font-size:11px}}
 .skcam{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 .skcam button{border:0;background:rgba(15,19,24,.86);color:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer}
 @media (max-width:760px){.sk{height:420px}}
@@ -225,6 +236,12 @@ td.r,th.r{text-align:right;white-space:nowrap}
       </div></div>
   </div>
 
+  <div class="card2" id="after">
+    <h2>После строительства</h2>
+    <p class="note" style="margin-top:0">Те же места до и после строительства. «После» — это визуализация проекта, а не фото. Нажмите на картинку, чтобы открыть крупно.</p>
+    <div class="ba"><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 1</div><div><img src="ph_smp1_s.jpg" data-big="ph_smp1.jpg" data-cap="мкр. СМП / Привокзальный — фото 1 — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_smp1_s.jpg" data-big="after_smp1.jpg" data-cap="мкр. СМП / Привокзальный — фото 1 — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 2</div><div><img src="ph_smp2_s.jpg" data-big="ph_smp2.jpg" data-cap="мкр. СМП / Привокзальный — фото 2 — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_smp2_s.jpg" data-big="after_smp2.jpg" data-cap="мкр. СМП / Привокзальный — фото 2 — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 3</div><div><img src="ph_smp3_s.jpg" data-big="ph_smp3.jpg" data-cap="мкр. СМП / Привокзальный — фото 3 — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_smp3_s.jpg" data-big="after_smp3.jpg" data-cap="мкр. СМП / Привокзальный — фото 3 — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr"><div class="t">мкр. СМП / Привокзальный — фото 4</div><div><img src="ph_smp4_s.jpg" data-big="ph_smp4.jpg" data-cap="мкр. СМП / Привокзальный — фото 4 — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_smp4_s.jpg" data-big="after_smp4.jpg" data-cap="мкр. СМП / Привокзальный — фото 4 — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr w"><div class="t">ул. Ю. Баласагуна</div><div><img src="ph_balasagun_s.jpg" data-big="ph_balasagun.jpg" data-cap="ул. Ю. Баласагуна — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_balasagun_s.jpg" data-big="after_balasagun.jpg" data-cap="ул. Ю. Баласагуна — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr w"><div class="t">ул. Бесшатыр</div><div><img src="ph_besshatyr_s.jpg" data-big="ph_besshatyr.jpg" data-cap="ул. Бесшатыр — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_besshatyr_s.jpg" data-big="after_besshatyr.jpg" data-cap="ул. Бесшатыр — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div><div class="pr w"><div class="t">ул. Кендерли</div><div><img src="ph_kendirli_s.jpg" data-big="ph_kendirli.jpg" data-cap="ул. Кендерли — сейчас" alt=""><span class="bdg">Сейчас</span></div><div><img src="after_kendirli_s.jpg" data-big="after_kendirli.jpg" data-cap="ул. Кендерли — после строительства (визуализация)" alt=""><span class="bdg af">После</span></div></div></div>
+  </div>
+
   <div class="card2">
     <h2>Конструкция дорожной одежды: городские улицы</h2>
     <p class="note" style="margin-top:0">Новое покрытие для городских улиц (слайд 31). Красным выделены слои, отмеченные так в презентации.</p>
@@ -255,6 +272,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
     <div class="viz">
       <figure class="wide"><img src="viz_layers.jpg" data-i="0" alt=""><figcaption><b>Конструкция дорожной одежды и профиль улицы</b>Асфальтобетон 5 см и 10 см, щебёночно-гравийно-песчаная смесь 20 см, георешётка, естественный грунт. Озеленение 2,0 м, бетонный бордюр, тротуар из брусчатки 1,5 м.</figcaption></figure>
       <figure><img src="viz_street_sw_s.jpg" data-i="1" alt=""><figcaption><b>Улица с тротуаром</b>Покрытие 7,0 м, обочины, газон и тротуар 1,5 м · <span id="vzc1"></span></figcaption></figure>
+      <figure><img src="viz_street_s.jpg" data-i="3" alt=""><figcaption><b>Улица без тротуара</b>Покрытие 7,0 м, обочины из щебня 2,0 м, озеленение у заборов · <span id="vzc2"></span></figcaption></figure>
       <figure><img src="viz_proezd_s.jpg" data-i="2" alt=""><figcaption><b>Проезд</b>Покрытие 3,5 м, обочины из щебня 1,0 м · <span id="vzc3"></span></figcaption></figure>
     </div>
   </div>
@@ -351,19 +369,20 @@ let tx=null;$('#lb').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{p
 $('#lb').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx>0?$('#lbp'):$('#lbn')).click();tx=null});
 
 
-const VIZ={layers:{big:'viz_layers.jpg',cap:'Конструкция дорожной одежды и профиль улицы (визуализация)'},sw:{big:'viz_street_sw.jpg',cap:'Улица с тротуаром (визуализация)'},pr:{big:'viz_proezd.jpg',cap:'Проезд (визуализация)'}};
-const VIZL=[VIZ.layers,VIZ.sw,VIZ.pr];
+const AFTER=new Set(['smp1','smp2','smp3','smp4','balasagun','besshatyr','kendirli'].map(k=>'after_'+k+'.jpg'));
+const VIZ={layers:{big:'viz_layers.jpg',cap:'Конструкция дорожной одежды и профиль улицы (визуализация)'},sw:{big:'viz_street_sw.jpg',cap:'Улица с тротуаром (визуализация)'},pr:{big:'viz_proezd.jpg',cap:'Проезд (визуализация)'},iv:{big:'viz_street.jpg',cap:'Улица без тротуара (визуализация)'}};
+const VIZL=[VIZ.layers,VIZ.sw,VIZ.pr,VIZ.iv];
 document.querySelectorAll('#viz img').forEach(im=>im.onclick=()=>openLB(VIZL,+im.dataset.i));
 function vizFor(f){const e=(f.entries[0]||f.cands[0]);if(!e)return [VIZ.sw,VIZ.layers];
-  const k=e.cat==='Проезд'?'pr':(e.cat==='Тротуар'||(e.sw&&e.sw!=='-'))?'sw':'iv';return k==='iv'?[VIZ.layers]:[VIZ[k],VIZ.layers]}
+  const k=e.cat==='Проезд'?'pr':(e.cat==='Тротуар'||(e.sw&&e.sw!=='-'))?'sw':'iv';return [VIZ[k],VIZ.layers]}
 function openSeg(id,fit=true){
   const o=layers[id]; if(!o)return; const f=o.f;
   if(sel&&layers[sel]){layers[sel].ln.setStyle(styleFor(layers[sel].f,false))}
   sel=id; o.ln.setStyle(styleFor(f,true)); o.ln.bringToFront();
   if(fit){const mob=innerWidth<=760;map.fitBounds(o.ln.getBounds(),mob?{paddingTopLeft:[30,30],paddingBottomRight:[30,innerHeight*0.62],maxZoom:17}:{paddingTopLeft:[440,60],paddingBottomRight:[60,60],maxZoom:17})}
-  const ph=f.photos.map(p=>({big:p.f,small:p.f.replace('.jpg','_s.jpg'),cap:p.cap}));
+  const ph=f.photos.flatMap(p=>{const a=p.f.replace('ph_','after_'),o=[{big:p.f,small:p.f.replace('.jpg','_s.jpg'),cap:p.cap.replace(' — текущее состояние','')+' — сейчас',b:'Сейчас'}];if(AFTER.has(a))o.push({big:a,small:a.replace('.jpg','_s.jpg'),cap:p.cap.replace(' — текущее состояние','')+' — после строительства (визуализация)',b:'После',af:1});return o});
   let h=`<div class="hd"><span class="num">Участок ${f.id}</span><h2>${esc(title(f))}</h2><div class="sub">${esc([f.district,f.city].filter(Boolean).join(' · '))}${f.osm.length&&f.entries.length?' · на карте: '+esc(f.osm.join(', ')):''}</div><button class="x" id="cx" aria-label="Закрыть">×</button></div>`;
-  h+=`<div class="sec"><h3>Фото</h3>${ph.length?`<div class="photos">${ph.map((p,i)=>`<div><img src="${p.small}" data-i="${i}" alt=""><div class="cap">${esc(p.cap)}</div></div>`).join('')}</div>`:`<div class="nophoto">Фото этой улицы пока нет.</div>`}</div>`;
+  h+=`<div class="sec"><h3>Фото: сейчас и после</h3>${ph.length?`<div class="photos">${ph.map((p,i)=>`<div style="position:relative"><img src="${p.small}" data-i="${i}" alt=""><span class="bdg${p.af?' af':''}">${p.b}</span><div class="cap">${esc(p.cap)}</div></div>`).join('')}</div>`:`<div class="nophoto">Фото этой улицы пока нет.</div>`}</div>`;
   {const vz=vizFor(f);h+=`<div class="sec"><h3>Как будет выглядеть</h3><div class="vizc">${vz.map((v,i)=>`<img src="${v.big.replace('.jpg','_s.jpg')}" data-v="${i}" alt="">`).join('')}</div><div class="note" style="margin-top:6px">Визуализация по типу улицы, не фото этой улицы.</div></div>`;}
   if(f.entries.length){h+=`<div class="sec"><h3>По проекту</h3>${f.entries.map(entHTML).join('')}</div>`}
   else if(f.cands.length){h+=`<div class="sec"><h3>По проекту</h3><div class="note" style="margin-bottom:8px">На схеме у линии нет подписи. В перечне для этого района указаны:</div>${f.cands.map(entHTML).join('')}</div>`}
@@ -386,6 +405,8 @@ function tab(t){
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 document.querySelectorAll('#info img').forEach(im=>im.onclick=()=>openLB([{big:im.dataset.big||im.getAttribute('src'),cap:im.dataset.cap||''}],0));
+{const im=[...document.querySelectorAll('#after img')],g=im.map(x=>({big:x.dataset.big,cap:x.dataset.cap}));im.forEach((x,i)=>x.onclick=()=>openLB(g,i));}
+document.querySelectorAll('#viz img').forEach(im=>im.onclick=()=>openLB(VIZL,+im.dataset.i));
 
 function buildInfoTable(){
   const g={};D.list.forEach(x=>{const k=x.sec;g[k]=g[k]||{n:0,m:0,y:0,ym:0,p:0,on:0};if(x.cat==='Парковка')g[k].p++;else{g[k].n++;const l=parseFloat(x.len)||0;g[k].m+=l;if(hasSw(x)){g[k].y++;g[k].ym+=l}}if(x.seg)g[k].on++});
