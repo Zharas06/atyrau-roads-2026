@@ -74,6 +74,21 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .item .m{font-size:12px;color:var(--dim)}
 .item a{color:var(--accent);cursor:pointer;white-space:nowrap;font-size:12.5px}
 .tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-left:6px;color:var(--dim)}
+.sk{position:relative;height:520px;border-radius:12px;overflow:hidden;background:#cfe3f2;margin-top:10px;touch-action:none}
+.sk canvas{display:block;width:100%;height:100%}
+.skbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.skbar button{border:1px solid var(--line);background:#11161c;color:var(--dim);border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+.skbar button.on{background:#2a323d;color:#fff;border-color:#3a4552}
+.skbar button:disabled{opacity:.4;cursor:default}
+.skbar button small{display:block;font-size:11px;color:var(--dim)}
+.skhud{position:absolute;left:12px;top:12px;background:rgba(15,19,24,.86);color:#fff;border-radius:10px;padding:8px 12px;max-width:calc(100% - 24px);pointer-events:none}
+.skhud b{display:block;font-size:15px}.skhud span{font-size:12px;color:#cbd3dc}
+.skleg{position:absolute;left:12px;bottom:12px;background:rgba(15,19,24,.88);color:#fff;border-radius:10px;padding:9px 12px;font-size:12.5px;pointer-events:none;max-width:calc(100% - 150px)}
+.skleg b{display:block;margin-bottom:5px;font-size:13px}.skleg div{display:flex;align-items:center;gap:8px;margin:3px 0}.skleg i{display:inline-block;width:22px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.25)}.skleg .tot{margin-top:6px;color:#cbd3dc}
+@media (max-width:760px){.skleg{font-size:11px;padding:6px 9px;max-width:calc(100% - 20px);bottom:56px}}
+.skcam{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.skcam button{border:0;background:rgba(15,19,24,.86);color:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+@media (max-width:760px){.sk{height:420px}}
 /* lightbox */
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:3000;display:flex;align-items:center;justify-content:center;flex-direction:column}
 .lb img{max-width:94vw;max-height:84vh;border-radius:8px}
@@ -151,6 +166,20 @@ td.r,th.r{text-align:right;white-space:nowrap}
         <ol class="layers"><li>Мелкозернистый плотный асфальтобетон — 5 см</li><li>Крупнозернистый плотный асфальтобетон — 8 см</li><li>Щебёночно-гравийно-песчаная смесь С6 — 20 см</li><li>Георешётка Triax 1520-L</li><li class="hl">Гравийная смесь С4 — 30 см (замена на ПГС)</li></ol></div>
     </div>
     <p class="note">Асфальтобетон: тип А — 27 см в три слоя, тип Б — 13 см в два слоя. В презентации не указано, какой тип на какой улице.</p>
+  </div>
+
+  <div class="card2" id="sketches">
+    <h2>3D-эскизы новых улиц и тротуаров</h2>
+    <p class="note" style="margin-top:0">Типовые поперечные профили по ширинам из перечня и конструкции дорожной одежды со слайда 31. Модель можно вращать мышью или пальцем и приближать. Спереди показан разрез со слоями покрытия (толщина слоёв увеличена, чтобы их было видно). Эскиз условный: дома, деревья и освещение показаны для масштаба.</p>
+    <div class="skbar" id="skV">
+      <button data-v="iv_sw" class="on">Улица с тротуарами<small id="skc1"></small></button>
+      <button data-v="iv">Улица без тротуаров<small id="skc2"></small></button>
+      <button data-v="pr">Проезд 3,5 м<small id="skc3"></small></button>
+      <button data-v="walk">Отдельный тротуар<small id="skc4"></small></button>
+    </div>
+    <div class="skbar" id="skT"><button data-t="A" class="on">Конструкция тип А · 72 см</button><button data-t="B">Конструкция тип Б · 63 см</button></div>
+    <div class="sk" id="sk3d"><div class="skhud"><b id="skTitle"></b><span id="skNote"></span></div>
+      <div class="skleg" id="skLeg"></div><div class="skcam" id="skC"><button data-c="persp">3D</button><button data-c="front">Разрез</button><button data-c="top">Сверху</button></div></div>
   </div>
 
   <div class="card2">
@@ -268,6 +297,11 @@ function buildInfoTable(){
   const it=x=>`<li>${esc(x.name)} — ${fmtLen(x.len)}${x.sw&&x.sw!=='-'?', тротуар '+esc(x.sw)+' м':''} <span class="note">(${esc(x.sec)}, № ${esc(x.no)})</span></li>`;
   const st=D.list.filter(x=>x.cat!=='Парковка');
   $('#swy').innerHTML=st.filter(hasSw).map(it).join(''); $('#swn').innerHTML=st.filter(x=>!hasSw(x)).map(it).join('');
+  const cnt=f=>{const a=D.list.filter(f);return `${a.length} · ${(a.reduce((t,x)=>t+(parseFloat(x.len)||0),0)/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км`};
+  $('#skc1').textContent=cnt(x=>(x.cat==='IV'||x.cat==='V')&&x.w==='7.0'&&x.sw&&x.sw!=='-');
+  $('#skc2').textContent=cnt(x=>(x.cat==='IV'||x.cat==='V')&&x.w==='7.0'&&!(x.sw&&x.sw!=='-'));
+  $('#skc3').textContent=cnt(x=>x.cat==='Проезд'||((x.cat==='IV'||x.cat==='V')&&x.w==='3.5'));
+  $('#skc4').textContent=cnt(x=>x.cat==='Тротуар');
   $('#swyc').textContent=st.filter(hasSw).length; $('#swnc').textContent=st.filter(x=>!hasSw(x)).length;
   $('#sumtab').innerHTML=t;
 }
@@ -296,5 +330,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{D=d;draw();buildInfoTable();buildL
   const m=location.hash.match(/^#s-(\d+)/); if(m)openSeg(+m[1]);
 });
 </script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.164.1/build/three.module.js","three/addons/":"https://unpkg.com/three@0.164.1/examples/jsm/"}}</script>
+<script type="module" src="sketch3d.js"></script>
 </body>
 </html>
